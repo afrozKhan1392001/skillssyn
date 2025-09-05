@@ -1,0 +1,86 @@
+spring.application.name=SkillSync
+#
+## 🌐 Server Configuration
+#server.port=8080
+#
+## 🐘 PostgreSQL Database Configuration
+#spring.datasource.url=jdbc:postgresql://localhost:5432/skillsync
+#spring.datasource.username=postgres
+#spring.datasource.password=your_password
+#
+## 🧠 JPA & Hibernate
+#spring.jpa.hibernate.ddl-auto=validate
+#spring.jpa.show-sql=true
+#spring.jpa.properties.hibernate.format_sql=true
+#
+## 🛫 Flyway Migration
+#spring.flyway.enabled=true
+#spring.flyway.locations=classpath:db/migration
+#
+## 🔐 JWT & Security (custom values you'll wire in your config class)
+#jwt.secret=your_jwt_secret_key
+#jwt.expiration=3600000  # 1 hour in milliseconds
+#
+## 📧 Optional: Mail Configuration (for future use)
+## spring.mail.host=smtp.example.com
+## spring.mail.port=587
+## spring.mail.username=your_email@example.com
+## spring.mail.password=your_email_password
+## spring.mail.properties.mail.smtp.auth=true
+## spring.mail.properties.mail.smtp.starttls.enable=true
+
+
+v1
+-- Create roles table
+CREATE TABLE roles (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) UNIQUE NOT NULL
+);
+
+-- Create users table
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role_id INTEGER REFERENCES roles(id)
+);
+
+-- Create jobs table
+CREATE TABLE jobs (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    description TEXT,
+    location VARCHAR(100),
+    required_skills TEXT,
+    posted_at TIMESTAMP
+);
+
+-- Create applications table
+CREATE TABLE applications (
+    id SERIAL PRIMARY KEY,
+    applied_at TIMESTAMP,
+    status VARCHAR(50),
+    user_id INTEGER REFERENCES users(id),
+    job_id INTEGER REFERENCES jobs(id)
+);
+
+
+
+v2
+-- Add indexes for faster lookups
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_applications_user_id ON applications(user_id);
+CREATE INDEX idx_applications_job_id ON applications(job_id);
+
+v3
+-- Add resume URL field to users table
+ALTER TABLE users ADD COLUMN resume_url TEXT;
+
+v4
+-- Add job type (e.g., Full-time, Internship)
+ALTER TABLE jobs ADD COLUMN job_type VARCHAR(50);
+
+v5
+-- Add feedback field to applications
+ALTER TABLE applications ADD COLUMN feedback TEXT;
